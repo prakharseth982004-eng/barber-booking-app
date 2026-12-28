@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const API = "http://localhost:5000/api";
-const BRAND = "Sharp Cut Studio"; // yahan apna naam likh sakte ho
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const BRAND = "Sharp Cut Studio"; 
 const ICONS = ["✂️", "🧔", "💈", "🪒", "💆"];
 
 const emptyForm = {
@@ -82,7 +82,7 @@ function App() {
       <nav className="navbar">
         <div className="nav-inner">
           <a href="#top" className="logo">
-            💈 {BRAND}
+            <img src="/sharp-cut-logo.svg" alt={BRAND} style={{ height: 44, display: "block" }} />
           </a>
           <div className="nav-links">
             <a href="#services">Services</a>
@@ -96,39 +96,33 @@ function App() {
       </nav>
 
       <header className="hero" id="top">
-  <video
-    className="hero-video"
-    autoPlay
-    muted
-    loop
-    playsInline
-  >
-    <source src="/projects/haircut.mp4" type="video/mp4" />
-  </video>
+        <video className="hero-video" autoPlay muted loop playsInline>
+          <source src="/projects/haircut.mp4" type="video/mp4" />
+        </video>
 
-  <div className="hero-overlay"></div>
+        <div className="hero-overlay"></div>
 
-  <div className="hero-inner">
-    <p className="tag">Online Barber Booking</p>
-    <h1>
-      Look Sharp.
-      <br />
-      <span className="gold">Feel Confident.</span>
-    </h1>
-    <p className="hero-text">
-      Apna barber chuno, time chuno aur slot book karo. Na line, na
-      intezaar.
-    </p>
-    <div className="hero-buttons">
-      <button className="btn" onClick={goToBooking}>
-        Book Appointment
-      </button>
-      <a href="#services" className="btn btn-outline">
-        View Services
-      </a>
-    </div>
-  </div>
-</header>
+        <div className="hero-inner">
+          <p className="tag">Online Barber Booking</p>
+          <h1>
+            Look Sharp.
+            <br />
+            <span className="gold">Feel Confident.</span>
+          </h1>
+          <p className="hero-text">
+            Apna barber chuno, time chuno aur slot book karo. Na line, na
+            intezaar.
+          </p>
+          <div className="hero-buttons">
+            <button className="btn" onClick={goToBooking}>
+              Book Appointment
+            </button>
+            <a href="#services" className="btn btn-outline">
+              View Services
+            </a>
+          </div>
+        </div>
+      </header>
 
       <section className="section" id="services">
         <h2 className="section-title">
