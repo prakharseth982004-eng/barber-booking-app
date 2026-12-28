@@ -96,27 +96,39 @@ function App() {
       </nav>
 
       <header className="hero" id="top">
-        <div className="hero-inner">
-          <p className="tag">Online Barber Booking</p>
-          <h1>
-            Look Sharp.
-            <br />
-            <span className="gold">Feel Confident.</span>
-          </h1>
-          <p className="hero-text">
-            Apna barber chuno, time chuno aur slot book karo. Na line, na
-            intezaar.
-          </p>
-          <div className="hero-buttons">
-            <button className="btn" onClick={goToBooking}>
-              Book Appointment
-            </button>
-            <a href="#services" className="btn btn-outline">
-              View Services
-            </a>
-          </div>
-        </div>
-      </header>
+  <video
+    className="hero-video"
+    autoPlay
+    muted
+    loop
+    playsInline
+  >
+    <source src="/projects/haircut.mp4" type="video/mp4" />
+  </video>
+
+  <div className="hero-overlay"></div>
+
+  <div className="hero-inner">
+    <p className="tag">Online Barber Booking</p>
+    <h1>
+      Look Sharp.
+      <br />
+      <span className="gold">Feel Confident.</span>
+    </h1>
+    <p className="hero-text">
+      Apna barber chuno, time chuno aur slot book karo. Na line, na
+      intezaar.
+    </p>
+    <div className="hero-buttons">
+      <button className="btn" onClick={goToBooking}>
+        Book Appointment
+      </button>
+      <a href="#services" className="btn btn-outline">
+        View Services
+      </a>
+    </div>
+  </div>
+</header>
 
       <section className="section" id="services">
         <h2 className="section-title">
