@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import AuthForm from "./AuthForm";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-const BRAND = "Sharp Cut Studio"; 
+const BRAND = "Sharp Cut Studio";
 const ICONS = ["✂️", "🧔", "💈", "🪒", "💆"];
 
 const emptyForm = {
@@ -14,21 +15,36 @@ const emptyForm = {
   time: "",
 };
 
+// localStorage mein kharab data ho to app crash na ho
+const getSavedUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("user"));
+  } catch {
+    return null;
+  }
+};
+
 function App() {
   const [services, setServices] = useState([]);
   const [barbers, setBarbers] = useState([]);
-  const [form, setForm] = useState(emptyForm);
+  const [user, setUser] = useState(getSavedUser);
+  const [form, setForm] = useState(() => ({
+    ...emptyForm,
+    customerName: getSavedUser()?.name || "",
+  }));
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     fetch(`${API}/services`)
       .then((res) => res.json())
-      .then((data) => setServices(data));
+      .then((data) => setServices(Array.isArray(data) ? data : []))
+      .catch(() => console.log("Services load nahi hui"));
 
     fetch(`${API}/barbers`)
       .then((res) => res.json())
-      .then((data) => setBarbers(data));
+      .then((data) => setBarbers(Array.isArray(data) ? data : []))
+      .catch(() => console.log("Barbers load nahi hue"));
   }, []);
 
   const goToBooking = () => {
@@ -49,6 +65,20 @@ function App() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const handleLogin = (loggedInUser) => {
+    setUser(loggedInUser);
+    setMessage(null);
+    setForm((prev) => ({ ...prev, customerName: loggedInUser.name }));
+  };
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+    setForm(emptyForm);
+    setMessage(null);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage(null);
@@ -57,24 +87,27 @@ function App() {
     try {
       const res = await fetch(`${API}/bookings`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
         body: JSON.stringify(form),
       });
       const data = await res.json();
 
       if (res.ok) {
         setMessage({ type: "success", text: "Booking confirmed! Aapko time par milte hain." });
-        setForm(emptyForm);
+        setForm({ ...emptyForm, customerName: user.name });
       } else {
         setMessage({ type: "error", text: data.message });
       }
-    } catch (err) {
+    } catch {
       setMessage({ type: "error", text: "Server se connect nahi ho paya" });
     }
     setLoading(false);
   };
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Date().toLocaleDateString("en-CA");
   const selectedService = services.find((s) => s._id === form.service);
 
   return (
@@ -88,6 +121,13 @@ function App() {
             <a href="#services">Services</a>
             <a href="#barbers">Barbers</a>
             <a href="#how">How it works</a>
+            {user ? (
+              <button className="btn btn-small btn-outline" onClick={logout}>
+                Logout ({user.name})
+              </button>
+            ) : (
+              <a href="#booking">Login</a>
+            )}
             <button className="btn btn-small" onClick={goToBooking}>
               Book Now
             </button>
@@ -194,79 +234,85 @@ function App() {
         <h2 className="section-title">
           Book Your <span className="gold">Appointment</span>
         </h2>
-        <p className="section-sub">Form bharo, baaki hum sambhal lenge</p>
+        <p className="section-sub">
+          {user ? "Form bharo, baaki hum sambhal lenge" : "Booking ke liye pehle login karo"}
+        </p>
 
-        <form className="form" onSubmit={handleSubmit}>
-          <div className="row">
-            <input
-              type="text"
-              name="customerName"
-              placeholder="Your name"
-              value={form.customerName}
-              onChange={handleChange}
-              required
-            />
-            <input
-              type="tel"
-              name="customerPhone"
-              placeholder="Phone number"
-              value={form.customerPhone}
-              onChange={handleChange}
-              required
-            />
-          </div>
+        {!user ? (
+          <AuthForm api={API} onLogin={handleLogin} />
+        ) : (
+          <form className="form" onSubmit={handleSubmit}>
+            <div className="row">
+              <input
+                type="text"
+                name="customerName"
+                placeholder="Your name"
+                value={form.customerName}
+                onChange={handleChange}
+                required
+              />
+              <input
+                type="tel"
+                name="customerPhone"
+                placeholder="Phone number"
+                value={form.customerPhone}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-          <div className="row">
-            <select name="service" value={form.service} onChange={handleChange} required>
-              <option value="">Select service</option>
-              {services.map((s) => (
-                <option key={s._id} value={s._id}>
-                  {s.name} - ₹{s.price}
-                </option>
-              ))}
-            </select>
+            <div className="row">
+              <select name="service" value={form.service} onChange={handleChange} required>
+                <option value="">Select service</option>
+                {services.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {s.name} - ₹{s.price}
+                  </option>
+                ))}
+              </select>
 
-            <select name="barber" value={form.barber} onChange={handleChange} required>
-              <option value="">Select barber</option>
-              {barbers.map((b) => (
-                <option key={b._id} value={b._id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </div>
+              <select name="barber" value={form.barber} onChange={handleChange} required>
+                <option value="">Select barber</option>
+                {barbers.map((b) => (
+                  <option key={b._id} value={b._id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="row">
-            <input
-              type="date"
-              name="date"
-              min={today}
-              value={form.date}
-              onChange={handleChange}
-              required
-            />
-            <input
-              type="time"
-              name="time"
-              value={form.time}
-              onChange={handleChange}
-              required
-            />
-          </div>
+            <div className="row">
+              <input
+                type="date"
+                name="date"
+                min={today}
+                value={form.date}
+                onChange={handleChange}
+                required
+              />
+              <input
+                type="time"
+                name="time"
+                value={form.time}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-          {selectedService && (
-            <p className="summary">
-              Selected: <strong>{selectedService.name}</strong> · ₹
-              {selectedService.price} · {selectedService.durationMinutes} min
-            </p>
-          )}
+            {selectedService && (
+              <p className="summary">
+                Selected: <strong>{selectedService.name}</strong> · ₹
+                {selectedService.price} · {selectedService.durationMinutes} min
+              </p>
+            )}
 
-          <button type="submit" className="btn btn-full" disabled={loading}>
-            {loading ? "Booking..." : "Confirm Booking"}
-          </button>
+            <button type="submit" className="btn btn-full" disabled={loading}>
+              {loading ? "Booking..." : "Confirm Booking"}
+            </button>
 
-          {message && <p className={`message ${message.type}`}>{message.text}</p>}
-        </form>
+            {message && <p className={`message ${message.type}`}>{message.text}</p>}
+          </form>
+        )}
       </section>
 
       <footer className="footer">
