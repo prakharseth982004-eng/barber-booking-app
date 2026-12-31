@@ -11,12 +11,9 @@ dotenv.config();
 
 const app = express();
 
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST", "PATCH", "DELETE"],
-  })
-);
+app.use(cors({
+  origin: ["http://localhost:5173", "https://barber-booking-app-jade.vercel.app"],
+}));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 
