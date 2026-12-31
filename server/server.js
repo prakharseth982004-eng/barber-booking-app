@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import serviceRoutes from "./routes/services.js";
 import barberRoutes from "./routes/barbers.js";
 import bookingRoutes from "./routes/bookings.js";
+import authRoutes from "./routes/auth.js";
 
 dotenv.config();
 
@@ -17,7 +18,8 @@ app.use(
   })
 );
 app.use(express.json());
-app.use("/api/auth", require("./routes/auth"));
+app.use("/api/auth", authRoutes);
+
 
 app.use("/api/services", serviceRoutes);
 app.use("/api/barbers", barberRoutes);
